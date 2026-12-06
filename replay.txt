@@ -1,0 +1,19 @@
+Python 3.14.2; Node.js v25.2.1
+Full lower data: all 171 records and 8,165 profile coordinates match exactly.
+Portable TSV: all 171 terminal bounds match regenerated rows.
+Lower: 171 girths G=9..179; 8165 profile coordinates; 73100 one-box trials.
+T179 >= 175717782/1000000; minimum excess over G-4 = 6576/1000000 at G=60.
+Region 1: D < qminus; beta < D/qplus; clock slack > 103434/10^9 (floor checked exactly).
+Region 2: D < qminus; beta < D/qplus; clock slack > 40121/10^9 (floor checked exactly).
+Region 3: D < qminus; beta < D/qplus; clock slack > 128707/10^9 (floor checked exactly).
+Region 4: D < qminus; beta < D/qplus; clock slack > 325132/10^9 (floor checked exactly).
+certificate-A6-golden-four175.json
+row 1 gap > 1664472 /10^9 positive True
+row 2 gap > 20678794 /10^9 positive True
+row 3 gap > 12582949 /10^9 positive True
+row 4 gap > 237373713 /10^9 positive True
+T,A,C,m,F,cap= ('175', '6', '4', '2', '11', '0')
+least gap 0.0016644726090821742 far margin 0.014965986394557823 clock margin 4.012147075214534e-05
+PASS exact scalar certificate; graph/ray interfaces remain explicit premises
+Full upper data: all 4 rational incidence margins, 8 clock slacks, and the far margin match exactly.
+PASS numerical replay. Graph lemmas, whole-ray monotonicity, and the least-cap join require the manuscript proof.
