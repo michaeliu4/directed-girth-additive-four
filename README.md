@@ -41,6 +41,8 @@ equals the corresponding value in the upper-range margin table, 103434, 40121, 1
 that each bound is strict and prints the four results. This short post-check does
 not import the original upper verifier or repeat its incidence integration.
 
+For the full rounded recurrence, each enclosure test, and a worked example at girth 11, see the [finite verification note](FINITE-VERIFICATION.md). The optional command `node check-profiles.js` checks all recorded lower bounds directly. It uses the same arithmetic as `low.js` and skips the search that first produced the bounds.
+
 ## Data and source files
 
 This directory is a self-contained data and code companion. Its complete inventory is:
@@ -48,7 +50,10 @@ This directory is a self-contained data and code companion. Its complete invento
 | File | Purpose |
 |---|---|
 | [verify.py](verify.py) | Standalone replay entry point and exact output comparisons |
-| [low.js](low.js) | Integer lower-profile calculation |
+| [low.js](low.js) | Shared exact arithmetic for generating or checking lower profiles |
+| [check-profiles.js](check-profiles.js) | Direct check of all saved profile coordinates |
+| [test-direct-check.js](test-direct-check.js) | Direct-check regression tests |
+| [FINITE-VERIFICATION.md](FINITE-VERIFICATION.md) | Exact recurrence, guards, and a worked example |
 | [lower-profiles.json](lower-profiles.json) | All 171 complete lower-output records and 8,165 profile coordinates |
 | [terminal-bounds.tsv](terminal-bounds.tsv) | All 171 terminal lower bounds in a portable table |
 | [check_continuous_golden.py](check_continuous_golden.py) | Rational upper-certificate calculation |
