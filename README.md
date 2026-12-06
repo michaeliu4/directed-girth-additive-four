@@ -1,6 +1,8 @@
 # An additive-four bound for directed girth
 
-Computational data and verification programs for the manuscript by Mingchang Liu. Start with [terminal-bounds.tsv](terminal-bounds.tsv) for the bound at each girth, or run the full calculation from the repository root.
+This repository contains the data and code for the numerical estimates in *An additive-four bound for directed girth*. For a finite loopless simple digraph on $n$ vertices with minimum outdegree $r\ge 1$, the paper bounds the length of a shortest directed cycle by $\lfloor n/r\rfloor+4$.
+
+[View the lower bounds for girths 9 through 179](terminal-bounds.tsv), or run the following command to reproduce both those bounds and the four large-ratio estimates using exact arithmetic.
 
 ```sh
 python3 -I verify.py
