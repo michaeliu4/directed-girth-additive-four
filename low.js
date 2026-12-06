@@ -14,6 +14,8 @@
  * The single eta is fixed in advance; no search over eta is performed.
  * Mathematical validity additionally requires the accompanying graph lemmas;
  * exact arithmetic alone does not establish their hypotheses.
+ * The optional validateProfiles export accepts supplied coordinates using
+ * these same inequalities, without replaying the trial-window search.
  */
 
 const B = 1_000_000n;
@@ -51,9 +53,13 @@ function basicUpdate(previous, current, tau, harmonicBound) {
   return next;
 }
 
-function calculate(lastGirth = MAX_GIRTH) {
+function run(lastGirth, candidateRecords = null) {
   assert(Number.isSafeInteger(lastGirth) && lastGirth >= 9 && lastGirth <= MAX_GIRTH,
     "The checked range is G=9,...,179");
+  if (candidateRecords !== null) {
+    assert(Array.isArray(candidateRecords) && candidateRecords.length === lastGirth - 8,
+      "Candidate must contain exactly the consecutive checked girths");
+  }
 
   // Seed provenance: for G >= 3, the absence of digons gives n/r >= 2;
   // the published harmonic theorem and independent twins give T_G >= G/2.
@@ -70,10 +76,25 @@ function calculate(lastGirth = MAX_GIRTH) {
   const records = [];
 
   for (let girth = 9; girth <= lastGirth; girth++) {
+    const candidate = candidateRecords === null ? null : candidateRecords[girth - 9];
+    const acceptance = { seeds: 2, growthOrPrevious: 0, enclosure: 0 };
+    if (candidateRecords !== null) {
+      assert(candidate && candidate.g === girth,
+        "Candidate girths must be consecutive and ordered");
+      assert(Array.isArray(candidate.profile)
+        && candidate.profile.length === Math.floor(girth / 2) + 1
+        && candidate.profile.every(value => Number.isSafeInteger(value) && value >= 0),
+      "Candidate profile must have the exact length and nonnegative integer entries");
+      assert(candidate.profile[0] === 0 && candidate.profile[1] === Number(B),
+        "Candidate initial coordinates must be (0,B)");
+    }
     const harmonicBound = BigInt(girth) * B / 2n;
     const tau = max(max(anchors[girth] || 0n, anchors[girth - 1] || 0n),
       harmonicBound);
     assert(tau > B && tau >= harmonicBound, "Invalid proved starting bound");
+    if (candidate) {
+      assert(candidate.seed === safeNumber(tau), "Candidate seed disagrees with causal anchors");
+    }
     for (let horizon = 3; horizon < girth; horizon++) {
       assert(anchors[horizon] !== undefined,
         "Every smaller-horizon anchor must already be proved");
@@ -120,7 +141,15 @@ function calculate(lastGirth = MAX_GIRTH) {
             current + (anchor - current) * B / (anchor - earlier)));
         }
       }
-      if (radius < 5) {
+      const saved = candidate ? BigInt(candidate.profile[radius]) : null;
+      if (candidate && saved <= lower) {
+        appendProfile(saved);
+        acceptance.growthOrPrevious++;
+        continue;
+      }
+      if (candidate) {
+        assert(radius >= 5, "Early coordinate exceeds its established growth bound");
+      } else if (radius < 5) {
         appendProfile(lower);
         continue;
       }
@@ -285,6 +314,13 @@ function calculate(lastGirth = MAX_GIRTH) {
         return excludeEnclosure(vLower, vUpper, yLower, yUpper, trial);
       }
 
+      if (candidate) {
+        assert(excludes(saved), `Saved coordinate not certified at G=${girth}, radius=${radius}`);
+        appendProfile(saved);
+        acceptance.enclosure++;
+        continue;
+      }
+
       let upper = max(lower, min(tau - 1n,
         min(lower + B / 2n, profile[radius - 1] + B + B / 50n)));
       for (let step = 0; step < TRIAL_PRECISION; step++) {
@@ -297,11 +333,16 @@ function calculate(lastGirth = MAX_GIRTH) {
     }
 
     const terminal = profile[Math.floor(girth / 2)] + profile[Math.floor((girth - 1) / 2)];
+    if (candidate) {
+      assert(candidate.terminal === safeNumber(terminal),
+        "Candidate terminal disagrees with its profile");
+    }
     anchors[girth] = max(tau, terminal);
     previousProfile = profile;
     assert(Number.isSafeInteger(cells), "One-box trial count must remain exactly representable");
     records.push({ g: girth, seed: safeNumber(tau), terminal: safeNumber(terminal),
       profile: profile.map(safeNumber), cells });
+    if (candidate) records[records.length - 1].acceptance = acceptance;
     if (anchors[girth] < BigInt(girth - 4) * B) break;
   }
 
@@ -311,9 +352,18 @@ function calculate(lastGirth = MAX_GIRTH) {
   return records;
 }
 
+function calculate(lastGirth = MAX_GIRTH) {
+  return run(lastGirth);
+}
+
+function validateProfiles(candidateRecords) {
+  assert(Array.isArray(candidateRecords), "Candidate profiles must be an array");
+  return run(MAX_GIRTH, candidateRecords);
+}
+
 if (require.main === module) {
   const lastGirth = process.argv[2] === undefined ? MAX_GIRTH : Number(process.argv[2]);
   process.stdout.write(JSON.stringify(calculate(lastGirth)) + "\n");
 }
 
-module.exports = { calculate };
+module.exports = { calculate, validateProfiles };
